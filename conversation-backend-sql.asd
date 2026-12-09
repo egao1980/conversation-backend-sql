@@ -1,7 +1,7 @@
 (defsystem "conversation-backend-sql"
   :version "0.1.0"
   :description "sql-protocol session store for conversation-protocol"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ("conversation-protocol" "sql-protocol")
   :properties (:cl-repo
