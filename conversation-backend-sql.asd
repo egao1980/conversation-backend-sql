@@ -14,7 +14,7 @@
   :in-order-to ((test-op (test-op "conversation-backend-sql/tests"))))
 
 (defsystem "conversation-backend-sql/tests"
-  :depends-on ("conversation-backend-sql" "rove")
+  :depends-on ("conversation-backend-sql" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
