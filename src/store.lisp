@@ -19,19 +19,6 @@
           (*package* (find-package :cl)))
       (read-from-string string))))
 
-(defun %find-exported (package-name symbol-name)
-  (let ((pkg (find-package package-name)))
-    (when pkg
-      (let ((sym (find-symbol symbol-name pkg)))
-        (when (and sym (fboundp sym))
-          sym)))))
-
-(defun %bound-non-nil (package-name symbol-name)
-  (let ((pkg (find-package package-name)))
-    (when pkg
-      (let ((sym (find-symbol symbol-name pkg)))
-        (and sym (boundp sym) (symbol-value sym))))))
-
 (defun part->sexp (part)
   (cond
     ((llm-protocol:llm-text-part-p part)
@@ -90,38 +77,14 @@
         :signature (getf plist :signature))))
     (t (llm-protocol:make-llm-text-part :text (princ-to-string form)))))
 
-(defun %encode-payload (value)
-  "Encode VALUE as a string. Soft-use serdes-protocol / json-protocol if bound."
-  (let ((serdes (and (%bound-non-nil '#:serdes-protocol "*SERDES-BACKEND*")
-                     (%find-exported '#:serdes-protocol "ENCODE")))
-        (json (and (%bound-non-nil '#:json-protocol "*JSON-BACKEND*")
-                   (%find-exported '#:json-protocol "ENCODE"))))
-    (or (when serdes
-          (ignore-errors (funcall serdes value)))
-        (when json
-          (ignore-errors (funcall json value)))
-        (%prin1-safe value))))
-
-(defun %decode-payload (string)
-  "Decode a string from %ENCODE-PAYLOAD. Soft-use serdes / json if bound."
-  (let ((serdes (and (%bound-non-nil '#:serdes-protocol "*SERDES-BACKEND*")
-                     (%find-exported '#:serdes-protocol "DECODE")))
-        (json (and (%bound-non-nil '#:json-protocol "*JSON-BACKEND*")
-                   (%find-exported '#:json-protocol "DECODE"))))
-    (or (when serdes
-          (ignore-errors (funcall serdes string)))
-        (when json
-          (ignore-errors (funcall json string)))
-        (%read-safe string))))
-
 (defun encode-turn-parts (parts)
-  "Serialize PARTS (llm-part list) as a readable sexp string by default."
-  (%encode-payload (mapcar #'part->sexp parts)))
+  "PARTS (llm-part list) as a readable sexp string."
+  (%prin1-safe (mapcar #'part->sexp parts)))
 
 (defun decode-turn-parts (string)
   "Rehydrate an llm-part list from ENCODE-TURN-PARTS."
   (let ((data (if (stringp string)
-                  (%decode-payload string)
+                  (%read-safe string)
                   string)))
     (mapcar #'sexp->part (if (listp data) data (list data)))))
 

@@ -23,7 +23,7 @@ Pass an existing `sql-connection` with `:connection` if you already own the hand
 | `sessions (id, updated_at)` + `turns (session_id, seq, role, parts_json)` | Wave-1 schema |
 | `+session-ddl+` | List of `CREATE TABLE IF NOT EXISTS` strings |
 | `ensure-session-schema` | Applies `+session-ddl+` via `sql-protocol:execute` |
-| `encode-turn-parts` / `decode-turn-parts` | Readable sexp string by default. Soft-use `serdes-protocol` / `json-protocol` when `*serdes-backend*` / `*json-backend*` is bound. No hard serdes dep. |
+| `encode-turn-parts` / `decode-turn-parts` | Readable sexp string, whatever JSON or serdes backend is loaded |
 | `migrations/0001-sessions.lisp` | sql-migrate-shaped revision (`make-session-revision`) |
 
 Missing `delete-session` → `conversation-session-not-found` (`continue` / `use-value`), same as the in-memory store.

@@ -61,6 +61,19 @@
     (ok (equal "ok" (llm-protocol:llm-tool-result-part-content (fourth copy))))
     (ok (equal "https://x" (llm-protocol:llm-image-part-url (fifth copy))))))
 
+(deftest encoding-ignores-the-json-backend
+  ;; With jzon selected the parts used to go through JSON, which cannot hold them:
+  ;; the tool call was gone after loading.
+  (let* ((json-protocol:*json-backend* (json-backend-jzon:make-jzon-backend))
+         (parts (conversation-backend-sql:decode-turn-parts
+                 (conversation-backend-sql:encode-turn-parts
+                  (list (llm-protocol:make-llm-text-part :text "hi")
+                        (llm-protocol:make-llm-tool-call-part :id "c1" :name "add"
+                                                              :arguments "{}"))))))
+    (ok (= 2 (length parts)))
+    (ok (equal "hi" (llm-protocol:llm-text-part-text (first parts))))
+    (ok (equal "add" (llm-protocol:llm-tool-call-part-name (second parts))))))
+
 (deftest sql-session-roundtrip
   (if (not (%try-load-sqlite))
       (skip "sql-backend-sqlite3 not loadable")
